@@ -107,19 +107,28 @@ import {CSS2DRenderer,CSS2DObject} from 'three/addons/renderers/CSS2DRenderer.js
 const PHONE='+380662616601';
 // ===== ТУТ РЕДАГУЮТЬСЯ ЧОВНИ, ЦІНИ ТА ХАРАКТЕРИСТИКИ =====
 const BOATS=[
- {name:'AT290',tag:'МОТОРНИЙ · СІРИЙ',sub:'Двомісний моторний ПВХ човен з пересувними сидіннями та розбірними веслами.',price:'13 000 грн',rating:'4.91',reviews:11,
+ // files: які файли моделі шукати по черзі (якщо першого ще немає — береться наступний)
+ // len: справжня довжина в см, щоб човни були в правильному масштабі один до одного
+ {name:'AT290',tag:'МОТОРНИЙ · СІРИЙ',sub:'Двомісний моторний ПВХ човен з пересувними сидіннями та розбірними веслами.',price:'13 000 грн',rating:'4.91',reviews:11,len:290,
+  files:['avalon-at290.glb','boat.glb'],
   url:'https://www.avalon-official.com.ua/katalog/at290-siryi/',
   key:[['Місць','2'],['Вантаж','330 кг'],['Мотор','до 7 к.с.'],['Довжина','290 см'],['Вага','27 кг'],['Балон','Ø 38 см']],
   kit:[['Човен ПВХ','1'],['Пересувне сидіння','2'],['Слань / настил','3'],['Насос','1'],['Весла','2'],['Привальний брус','Так'],['Днищовий брус','Під замовлення'],['Ремкомплект','1'],['Сумка для перенесення','1'],['Інструкція та гарантійний талон','Так']],
   specs:[['Тип','Моторний'],['Країна виробник','Україна'],['Довжина зовнішня','290 см'],['Ширина зовнішня','145 см'],['Довжина внутрішня','218 см'],['Ширина внутрішня','73 см'],['Діаметр балона','38 см'],['Щільність матеріалу','950 г/м²'],['Кількість балонів','3'],['Висота транця','38,1 см'],['Товщина транця','2,1 см'],['Матеріал','Армований ПВХ'],['Матеріал виробництва','Корея, Німеччина'],['Уключини','Поворотні'],['Весла','Розбірні, алюміній/пластик'],['Розмір пакунка','100×40×40 см']]},
- {name:'ATK350',tag:'КІЛЬОВИЙ · ЗЕЛЕНИЙ',sub:'Шестимісний кільовий ПВХ човен.',price:'29 400 грн',url:'https://www.avalon-official.com.ua/katalog/atk350-zelenyi/'},
- {name:'A280',tag:'ГРЕБНИЙ · СІРИЙ',sub:'Двомісний гребний ПВХ човен.',price:'11 300 грн',url:'https://www.avalon-official.com.ua/katalog/a280-siryi/'},
- {name:'A249',tag:'ГРЕБНИЙ · БІЛИЙ',sub:'Двомісний гребний ПВХ човен.',price:'9 100 грн',url:'https://www.avalon-official.com.ua/katalog/a249-bilyi/'},
+ {name:'AT310',tag:'МОТОРНИЙ · СІРИЙ',sub:'Тримісний моторний ПВХ човен з пересувними сидіннями та розбірними веслами.',price:'14 700 грн',rating:'5.00',reviews:1,len:310,
+  files:['avalon-at310.glb','boat.glb'],
+  url:'https://www.avalon-official.com.ua/katalog/at310-siryi/',
+  key:[['Місць','3'],['Вантаж','450 кг'],['Мотор','до 7 к.с.'],['Довжина','310 см'],['Вага','28 кг'],['Балон','Ø 40 см']],
+  kit:[['Човен ПВХ','1'],['Пересувне сидіння','2'],['Слань / настил','3'],['Насос','1'],['Весла','2'],['Привальний брус','Так'],['Днищовий брус','Під замовлення'],['Ремкомплект','1'],['Сумка для перенесення','1'],['Інструкція та гарантійний талон','Так']],
+  specs:[['Тип','Моторний'],['Країна виробник','Україна'],['Довжина зовнішня','310 см'],['Ширина зовнішня','150 см'],['Довжина внутрішня','234 см'],['Ширина внутрішня','74 см'],['Діаметр балона','40 см'],['Щільність матеріалу','950 г/м²'],['Вантажопідйомність','450 кг'],['Кількість балонів','3'],['Висота транця','38,1 см'],['Товщина транця','2,1 см'],['Матеріал','Армований ПВХ'],['Матеріал виробництва','Корея, Німеччина'],['Уключини','Поворотні'],['Весла','Розбірні, алюміній/пластик'],['Розмір пакунка','100×40×40 см']]},
+ {name:'ATK350',tag:'КІЛЬОВИЙ · ЗЕЛЕНИЙ',sub:'Шестимісний кільовий ПВХ човен.',price:'29 400 грн',len:350,files:['avalon-atk350.glb','boat.glb'],url:'https://www.avalon-official.com.ua/katalog/atk350-zelenyi/'},
+ {name:'A249',tag:'ГРЕБНИЙ · БІЛИЙ',sub:'Двомісний гребний ПВХ човен.',price:'9 100 грн',len:249,files:['avalon-a249.glb','Avalon A249.glb','boat.glb'],url:'https://www.avalon-official.com.ua/katalog/a249-bilyi/'},
 ];
 // =========================================================
 const GAP=5.5, BOAT_SIZE=3.4;
 const BRIGHT=1.0;   // яскравість: 0.8 темніше, 1.3 світліше
 const LAMPS=1.0;    // сила світла ліхтарів
+const MATTE=0.85;   // матовість ПВХ: 1 зовсім матовий, 0.6 трохи блищить
 const PEEK=112, PANEL_W=452;
 const CDN='https://unpkg.com/three@0.160.0/examples/jsm/';
 const TEX='https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/';
@@ -364,10 +373,10 @@ function arrange(){
  house.position.set(pierX,0,houseZ+2.6);house.rotation.y=Math.PI;
  boats.forEach((b,i)=>{
   let side,z;if(desk){side=i%2?1:-1;z=Math.floor(i/2)*GAP;}else{side=1;z=i*GAP;}
-  const edge=pierX+side*PIER_HALF,x=edge+side*(0.2+bw/2);
+  const hw=(b.userData.w||bw)/2,edge=pierX+side*PIER_HALF,x=edge+side*(0.2+hw);
   b.position.x=x;b.position.z=z;b.userData.side=side;
   frames[i].position.set(x,0.07,z);
-  labels[i].obj.position.set(x+side*(bw/2+0.25),0.4,z);
+  labels[i].obj.position.set(x+side*(hw+0.25),0.4,z);
   labels[i].inner.className='label blur '+(side>0?'r':'l');
   const lx=edge-side*0.12;
   dress.add(lantern(lx,z-0.6));
@@ -380,19 +389,29 @@ function arrange(){
 // ---------- модель ----------
 const loadTxt=document.getElementById('loadTxt'),bar=document.getElementById('bar');
 const loader=new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath(CDN+'libs/draco/')).setMeshoptDecoder(MeshoptDecoder);
-loader.load('boat.glb',gltf=>{
- const raw=gltf.scene;raw.traverse(o=>{if(o.isMesh)o.castShadow=true;});
- const s0=new THREE.Box3().setFromObject(raw).getSize(new THREE.Vector3());
- if(s0.x>s0.z)raw.rotation.y=Math.PI/2;
- const model=new THREE.Group();model.add(raw);
- const s1=new THREE.Box3().setFromObject(model).getSize(new THREE.Vector3());
- model.scale.setScalar(BOAT_SIZE/s1.z);
- const bb=new THREE.Box3().setFromObject(model),c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3());
- model.position.set(-c.x,-bb.min.y,-c.z);bw=sz.x;
- const hitGeo=new THREE.BoxGeometry(sz.x+0.3,sz.y+0.6,sz.z+0.3).translate(0,sz.y/2,0);
- const hitMat=new THREE.MeshBasicMaterial({visible:false});
- BOATS.forEach(d=>{
-  const grp=new THREE.Group();grp.add(model.clone());grp.position.y=0.05;grp.userData=d;scene.add(grp);boats.push(grp);
+const cache={},prog={};
+function showProg(){const v=Object.values(prog);if(v.length)bar.style.width=Math.round(v.reduce((x,y)=>x+y,0)/v.length*100)+'%';}
+function loadFile(f){if(!cache[f])cache[f]=loader.loadAsync(encodeURI(f),e=>{prog[f]=e.total?e.loaded/e.total:0;showProg();});return cache[f];}
+async function loadFirst(list){let last;for(const f of list){try{const g=await loadFile(f);prog[f]=1;showProg();return g;}catch(e){last=e;delete prog[f];}}throw last;}
+const hitMat=new THREE.MeshBasicMaterial({visible:false});
+Promise.all(BOATS.map(d=>loadFirst(d.files||['boat.glb']).catch(e=>e))).then(res=>{
+ const ok=res.find(x=>!(x instanceof Error));
+ if(!ok){loadTxt.textContent='Не вдалося завантажити моделі: '+(res[0]&&res[0].message?res[0].message:res[0]);return;}
+ BOATS.forEach((d,i)=>{
+  const gltf=res[i] instanceof Error?ok:res[i];
+  const raw=gltf.scene.clone(true);
+  raw.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;
+   (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m&&m.isMeshStandardMaterial){
+    m.metalness=0;m.metalnessMap=null;m.roughnessMap=null;m.roughness=MATTE;m.envMapIntensity=0.6;m.needsUpdate=true;}});});
+  const s0=new THREE.Box3().setFromObject(raw).getSize(new THREE.Vector3());
+  if(s0.x>s0.z)raw.rotation.y=Math.PI/2;
+  const model=new THREE.Group();model.add(raw);
+  const s1=new THREE.Box3().setFromObject(model).getSize(new THREE.Vector3());
+  model.scale.setScalar(BOAT_SIZE*(d.len||290)/290/s1.z);
+  const bb=new THREE.Box3().setFromObject(model),c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3());
+  model.position.set(-c.x,-bb.min.y,-c.z);d.w=sz.x;
+  const grp=new THREE.Group();grp.add(model);grp.position.y=0.05;grp.userData=d;scene.add(grp);boats.push(grp);
+  const hitGeo=new THREE.BoxGeometry(sz.x+0.3,sz.y+0.6,sz.z+0.3).translate(0,sz.y/2,0);
   const hit=new THREE.Mesh(hitGeo,hitMat);hit.userData.boat=grp;grp.add(hit);hits.push(hit);
   frames.push(makeFrame(sz.x+0.5,sz.z+0.5));
   const sp=new THREE.SpotLight(0xffc68a,22*LAMPS,14,0.9,0.8,2);scene.add(sp);scene.add(sp.target);spots.push(sp);
@@ -402,9 +421,9 @@ loader.load('boat.glb',gltf=>{
   inner.onmouseenter=()=>{hovered=grp;};inner.onmouseleave=()=>{if(hovered===grp)hovered=null;};
   const obj=new CSS2DObject(wrap);scene.add(obj);labels.push({obj,inner});
  });
+ bw=Math.max(...BOATS.map(d=>d.w||bw));
  arrange();document.getElementById('load').style.display='none';
-},e=>{if(e.total)bar.style.width=Math.round(e.loaded/e.total*100)+'%';},
-err=>{loadTxt.textContent='Не вдалося завантажити boat.glb: '+(err&&err.message?err.message:err);});
+});
 
 // ---------- прокрутка ----------
 const scrollBy=d=>{if(selected||anim)return;listZ=THREE.MathUtils.clamp(listZ+d,1,maxZ());};
